@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 
@@ -50,12 +51,15 @@ public class PagamentoMenu {
     public void vizualizarPagamentos() {
         try {
             List<Pagamento> pagamentosRetornados = pagamentoRepository.buscarTodosPagamentos();
-            for (Pagamento pagamento : pagamentosRetornados) {
-                System.out.println("id = " + pagamento.getId());
-                System.out.println("data | " + pagamento.getData());
-                System.out.println("valor: R$ " + pagamento.getValor() + "\n");
+            if (pagamentosRetornados.isEmpty()) {
+                System.out.println("ainda não possuem pagamentos cadastrados");
+            } else {
+                for (Pagamento pagamento : pagamentosRetornados) {
+                    System.out.println("id = " + pagamento.getId());
+                    System.out.println("data | " + pagamento.getData());
+                    System.out.println("valor: R$ " + pagamento.getValor() + "\n");
+                }
             }
-
         } catch (SQLException e) {
             System.out.println(e.getMessage());
         }
@@ -63,15 +67,26 @@ public class PagamentoMenu {
 
     public void removerPagamento() {
         vizualizarPagamentos();
-        System.out.println("Qual o ID do pagamento que deseja remover?");
-        Long idRemover = scanner.nextLong();
-        scanner.nextLine();
+        Long idRemover;
         try {
-            pagamentoRepository.deletarPagamento(idRemover);
+            idRemover = lerIdRemover();
+        } catch (InputMismatchException e) {
+            scanner.nextLine();
+            System.out.println("Letras não são permitidas");
+            return;
+        }
+
+        try {
+            int linhasRetornadas = pagamentoRepository.deletarPagamento(idRemover);
+            if (linhasRetornadas == 0) {
+                System.out.println("nenhum registro foi deletado. Verifique se o ID digitado é valido");
+                return;
+            }
+            System.out.println("Pagamento de ID: " + idRemover + " removido com sucesso");
+
         } catch (SQLException e) {
             System.out.println("erro no banco" + e.getMessage());
         }
-        System.out.println("Pagamento de ID: "+idRemover+" removido com sucesso");
     }
 
     private LocalDate lerDataPagamento() {
@@ -84,5 +99,12 @@ public class PagamentoMenu {
         System.out.println("Qual o valor do pagamento? digite um valor sem espaços. Para centavos use ponto");
         String textoValorPagamento = scanner.nextLine();
         return new BigDecimal(textoValorPagamento);
+    }
+
+    private Long lerIdRemover() throws InputMismatchException {
+        System.out.println("Digite o ID do pagamento que deseja remover. O ID deve ser inteiro e maior que zero");
+        Long idRemover = scanner.nextLong();
+        scanner.nextLine();
+        return idRemover;
     }
 }

@@ -1,4 +1,5 @@
 package com.gestao.pagamento.Financeiro;
+
 import com.gestao.pagamento.repository.PagamentoRepository;
 import com.gestao.pagamento.repository.RegistroTrabalhoRepository;
 
@@ -14,10 +15,10 @@ public class ControleFinanceiro {
         this.registroTrabalhoRepository = registroTrabalhoRepository;
     }
 
-    public BigDecimal descontaPagamento() throws SQLException {
+    public BigDecimal calcularSaldoAReceber() throws SQLException {
         BigDecimal totalTrabalhos = registroTrabalhoRepository.somaTrabalhosRegistrados();
         BigDecimal totalPagamentos = pagamentoRepository.somaPagamentos();
-        BigDecimal novoSaldoAReceber =  totalTrabalhos.subtract(totalPagamentos);
+        BigDecimal novoSaldoAReceber = totalTrabalhos.subtract(totalPagamentos);
         return novoSaldoAReceber;
     }
 }

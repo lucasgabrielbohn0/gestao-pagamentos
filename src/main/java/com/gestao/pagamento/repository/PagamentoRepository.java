@@ -13,12 +13,10 @@ public class PagamentoRepository {
 
     public void cadastrarPagamento(Pagamento pagamento) throws SQLException {
         String sql = "INSERT INTO pagamentos(valor, data) VALUES (?, ?)";
-
         try (Connection connection = ConectionFactory.openConnection();
              PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setBigDecimal(1, pagamento.getValor());
             preparedStatement.setDate(2, java.sql.Date.valueOf(pagamento.getData()));
-
             preparedStatement.executeUpdate();
         }
     }
@@ -36,15 +34,14 @@ public class PagamentoRepository {
         }
     }
 
-    public void deletarPagamento(Long id) throws SQLException {
+    public int deletarPagamento(Long id) throws SQLException {
         String sql = "DELETE from pagamentos WHERE id = ?";
         try (Connection connection = ConectionFactory.openConnection();
              PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setLong(1, id);
-            preparedStatement.executeUpdate();
-
+            int linhasRetornadas = preparedStatement.executeUpdate();
+            return linhasRetornadas;
         }
-
     }
 
     public List<Pagamento> buscarTodosPagamentos() throws SQLException {

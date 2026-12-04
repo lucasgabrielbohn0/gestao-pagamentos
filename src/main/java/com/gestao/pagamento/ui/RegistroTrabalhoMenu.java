@@ -65,13 +65,16 @@ public class RegistroTrabalhoMenu {
     public void visualizarDiasTrabalhados() {
         try {
             final List<RegistroTrabalho> diasTrabalhados = registroTrabalhoRepository.buscarTodos();
-            for (RegistroTrabalho diaTrabalhado : diasTrabalhados) {
-                System.out.println("id = " + diaTrabalhado.getId());
-                System.out.println("descrição = " + diaTrabalhado.getDescricao());
-                System.out.println("data |  " + diaTrabalhado.getData());
-                System.out.println("valor: R$ " + diaTrabalhado.getValor() + "\n");
+            if (diasTrabalhados.isEmpty()) {
+                System.out.println("Ainda não possui nem um registro de trabalho cadastro");
+            } else {
+                for (RegistroTrabalho diaTrabalhado : diasTrabalhados) {
+                    System.out.println("id = " + diaTrabalhado.getId());
+                    System.out.println("descrição = " + diaTrabalhado.getDescricao());
+                    System.out.println("data |  " + diaTrabalhado.getData());
+                    System.out.println("valor: R$ " + diaTrabalhado.getValor() + "\n");
+                }
             }
-
         } catch (SQLException e) {
             System.out.println(e.getMessage());
         }
@@ -79,23 +82,34 @@ public class RegistroTrabalhoMenu {
 
     public void visualizarSaldoAReceber() {
         try {
-            BigDecimal totalAReceber = controleFinanceiro.descontaPagamento();
+            BigDecimal totalAReceber = controleFinanceiro.calcularSaldoAReceber();
             System.out.println("o total a receber é: " + totalAReceber);
         } catch (SQLException e) {
             System.out.println("erro no banco" + e.getMessage());
-
         }
     }
 
     public void deletarDiaDeTrabalho() {
         visualizarDiasTrabalhados();
-        Long idRemover = lerIdRemover();
+        Long idRemover;
         try {
-            registroTrabalhoRepository.deletarDiaDeTrabalho(idRemover);
+            idRemover = lerIdRemover();
+        } catch (InputMismatchException e) {
+            scanner.nextLine();
+            System.out.println("Letras não sao permitidas");
+            return;
+        }
+
+        try {
+            int linhasDeletadas = registroTrabalhoRepository.deletarDiaDeTrabalho(idRemover);
+            if (linhasDeletadas == 0) {
+                System.out.println("Nenhum registro foi deletado. Verifique se o ID digitado é valido");
+                return;
+            }
         } catch (SQLException e) {
             System.out.println("erro no banco" + e.getMessage());
         }
-        System.out.println("Registro de trabalho de ID: "+idRemover+" removido com sucesso");
+        System.out.println("Registro de trabalho de ID: " + idRemover + " removido com sucesso");
     }
 
     private LocalDate lerDataTrabalho() {
@@ -113,7 +127,7 @@ public class RegistroTrabalhoMenu {
     private int lerPeriodoTrabalhado() {
         int infoPeriodoTrabalhado;
         while (true) {
-            System.out.println("\nquantos periodos voce trabalhou?");
+            System.out.println("\nQuantos periodos voce trabalhou?");
             System.out.println("1 - dia inteiro");
             System.out.println("2 - meio dia");
             try {
@@ -121,7 +135,7 @@ public class RegistroTrabalhoMenu {
                 scanner.nextLine();
             } catch (InputMismatchException e) {
                 scanner.nextLine();
-                System.out.println("não digite letras. Digite apenas 1 ou 2");
+                System.out.println("Não digite letras. Digite apenas 1 ou 2");
                 continue;
             }
             if (infoPeriodoTrabalhado == 1 || infoPeriodoTrabalhado == 2) {
@@ -132,7 +146,7 @@ public class RegistroTrabalhoMenu {
     }
 
     private Long lerIdRemover() {
-        System.out.println("Digite o ID do registro que deseja remover: ");
+        System.out.println("Digite o ID do registro que deseja remover. O ID deve ser inteiro e maior que zero ");
         Long idRemover = scanner.nextLong();
         scanner.nextLine();
         return idRemover;

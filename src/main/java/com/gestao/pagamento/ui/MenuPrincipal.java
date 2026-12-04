@@ -29,7 +29,6 @@ public class MenuPrincipal {
 
     public void executar() {
         int opcao = -1;
-
         do {
             mostrarMenu();
             try {
@@ -80,9 +79,7 @@ public class MenuPrincipal {
 
             }
         } while (opcao != 0);
-
     }
-
 }
 
 
