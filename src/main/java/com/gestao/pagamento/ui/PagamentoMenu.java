@@ -1,8 +1,6 @@
 package com.gestao.pagamento.ui;
-
 import com.gestao.pagamento.domain.Pagamento;
 import com.gestao.pagamento.repository.PagamentoRepository;
-
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -48,25 +46,31 @@ public class PagamentoMenu {
         }
     }
 
-    public void vizualizarPagamentos() {
+    public boolean vizualizarPagamentos() {
         try {
             List<Pagamento> pagamentosRetornados = pagamentoRepository.buscarTodosPagamentos();
             if (pagamentosRetornados.isEmpty()) {
-                System.out.println("ainda não possuem pagamentos cadastrados");
+                System.out.println("ainda não possuem pagamentos registrados");
+                return false;
             } else {
                 for (Pagamento pagamento : pagamentosRetornados) {
                     System.out.println("id = " + pagamento.getId());
-                    System.out.println("data | " + pagamento.getData());
+                    System.out.println("data |  " + pagamento.getData());
                     System.out.println("valor: R$ " + pagamento.getValor() + "\n");
                 }
+                return true;
             }
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            System.out.println("Não foi possivel consultar os pagamentos");
+            return false;
         }
     }
 
     public void removerPagamento() {
-        vizualizarPagamentos();
+        boolean exibiuPagamentos = vizualizarPagamentos();
+        if (!exibiuPagamentos){
+            return;
+        }
         Long idRemover;
         try {
             idRemover = lerIdRemover();
@@ -107,4 +111,5 @@ public class PagamentoMenu {
         scanner.nextLine();
         return idRemover;
     }
+
 }
