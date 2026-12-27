@@ -11,7 +11,6 @@ import java.time.format.DateTimeParseException;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
-
 public class RegistroTrabalhoMenu {
     private Scanner scanner;
     private RegistroTrabalhoRepository registroTrabalhoRepository;
@@ -64,7 +63,7 @@ public class RegistroTrabalhoMenu {
 
     public void visualizarDiasTrabalhados() {
         try {
-            final List<RegistroTrabalho> diasTrabalhados = registroTrabalhoRepository.buscarTodos();
+            final List<RegistroTrabalho> diasTrabalhados = registroTrabalhoRepository.findAll();
             if (diasTrabalhados.isEmpty()) {
                 System.out.println("Ainda não possui nem um registro de trabalho cadastro");
             } else {

@@ -2,13 +2,14 @@ package com.gestao.pagamento.repository;
 
 import com.gestao.pagamento.database.ConectionFactory;
 import com.gestao.pagamento.domain.RegistroTrabalho;
+import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
+@Repository
 public class RegistroTrabalhoRepository {
 
     public void cadastrarRegistroDeTrabalho(RegistroTrabalho registroTrabalho) throws SQLException {
@@ -36,7 +37,7 @@ public class RegistroTrabalhoRepository {
         }
     }
 
-    public List<RegistroTrabalho> buscarTodos() throws SQLException {
+    public List<RegistroTrabalho> findAll() throws SQLException {
         List<RegistroTrabalho> trabalhosRetornados = new ArrayList<>();
         String sql = "SELECT id, data, valor, descricao FROM registros_trabalho ORDER BY data ASC";
         try (Connection connection = ConectionFactory.openConnection();
