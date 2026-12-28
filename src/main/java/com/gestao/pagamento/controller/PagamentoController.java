@@ -22,7 +22,7 @@ public class PagamentoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<PagamentoResponseDto>> buscarPagamento() throws SQLException {
+    public ResponseEntity<List<PagamentoResponseDto>> buscarPagamentos() throws SQLException {
         List<Pagamento> pagamentos = pagamentoRepository.buscarTodosPagamentos();
         List<PagamentoResponseDto> pagamentoResponseDtos = new ArrayList<>();
 
@@ -37,8 +37,8 @@ public class PagamentoController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> CadastrarPagamento(@RequestBody PagamentoRequestDto clienteRequestDto) throws SQLException {
-        Pagamento pagamento = new Pagamento(clienteRequestDto.valor(), clienteRequestDto.data());
+    public ResponseEntity<Void> cadastrarPagamento(@RequestBody PagamentoRequestDto pagamentoRequestDtoRequestDto) throws SQLException {
+        Pagamento pagamento = new Pagamento(pagamentoRequestDtoRequestDto.valor(), pagamentoRequestDtoRequestDto.data());
         pagamentoRepository.cadastrarPagamento(pagamento);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
