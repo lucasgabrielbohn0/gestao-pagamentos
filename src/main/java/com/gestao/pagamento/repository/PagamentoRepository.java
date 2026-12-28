@@ -2,13 +2,14 @@ package com.gestao.pagamento.repository;
 
 import com.gestao.pagamento.database.ConectionFactory;
 import com.gestao.pagamento.domain.Pagamento;
+import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
+@Repository
 public class PagamentoRepository {
 
     public void cadastrarPagamento(Pagamento pagamento) throws SQLException {

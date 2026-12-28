@@ -2,10 +2,11 @@ package com.gestao.pagamento.Financeiro;
 
 import com.gestao.pagamento.repository.PagamentoRepository;
 import com.gestao.pagamento.repository.RegistroTrabalhoRepository;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
-
+@Service
 public class ControleFinanceiro {
     private PagamentoRepository pagamentoRepository;
     private RegistroTrabalhoRepository registroTrabalhoRepository;
