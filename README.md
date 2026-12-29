@@ -6,10 +6,11 @@ Um dia inteiro vale **R$ 100** e meio dia vale **R$ 50**. O sistema subtrai os p
 
 ## Funcionalidades
 
-No **terminal**, é possível registrar, listar e excluir dias trabalhados e pagamentos, além de consultar o saldo. A **API REST** oferece os quatro endpoints abaixo.
+Pela **API REST**, é possível registrar e listar dias trabalhados e pagamentos, além de consultar o saldo. Por enquanto, a exclusão de registros e pagamentos está disponível apenas no **menu do terminal**.
 
 | Método | Caminho | Operação | Sucesso |
 | --- | --- | --- | --- |
+| `POST` | `/registros-de-trabalho` | Registra um dia inteiro ou meio dia de trabalho. | `201 Created` sem corpo |
 | `GET` | `/registros-de-trabalho` | Lista os dias trabalhados em ordem crescente de data. | `200 OK` |
 | `POST` | `/pagamentos` | Registra um pagamento recebido. | `201 Created` sem corpo |
 | `GET` | `/pagamentos` | Lista os pagamentos em ordem crescente de data. | `200 OK` |
@@ -51,21 +52,46 @@ As duas classes estão no pacote `com.gestao.pagamento`. A conexão JDBC usa `lo
 
 ## Como testar a API no Postman
 
-O exemplo acompanha um dia de trabalho de **R$ 100** e um pagamento de **R$ 40**. Com um banco de teste inicialmente vazio, o saldo final será de **R$ 60**.
+Execute `GestaoPagamentoApplication` e mantenha a API em execução durante os cinco passos. Use um banco de teste vazio para reproduzir os resultados. Cada **POST** bem-sucedido cria um novo registro.
 
-### 1. Registre um dia de trabalho pelo terminal
+Neste exemplo, um dia inteiro de trabalho vale **R$ 100**. Depois de registrar um pagamento de **R$ 40**, o saldo a receber deve ser **R$ 60**.
 
-Execute `Main` e escolha a opção **1**. Informe a data `15 12 26`, a descrição `Instalação de prateleiras` e a opção **1** para dia inteiro.
+### 1. Registre um dia de trabalho
 
-### 2. Consulte os dias trabalhados
-
-Execute `GestaoPagamentoApplication` e mantenha a API em execução durante os próximos passos. No Postman, selecione **GET**, cole a URL e clique em **Send**. Deixe o corpo vazio em todas as consultas GET.
+No Postman, selecione **POST** e use a URL abaixo.
 
 ```text
 http://localhost:8080/registros-de-trabalho
 ```
 
-A resposta esperada é `200 OK` com o dia cadastrado pelo terminal.
+Em **Body → raw → JSON**, cole o exemplo e clique em **Send**.
+
+```json
+{
+  "data": "2026-12-15",
+  "descricao": "Instalação de prateleiras",
+  "periodo": "DIA_INTEIRO"
+}
+```
+
+Informe a `data` no formato `AAAA-MM-DD` e escolha um `periodo`. A `descricao` é opcional. A API define o valor do trabalho com base no período.
+
+| `periodo` | Valor registrado |
+| --- | ---: |
+| `DIA_INTEIRO` | R$ 100 |
+| `MEIO_DIA` | R$ 50 |
+
+A resposta esperada é **`201 Created` com o corpo vazio**.
+
+### 2. Consulte os dias trabalhados
+
+Na mesma URL, troque o método para **GET**, selecione **Body → none** e clique em **Send**.
+
+```text
+http://localhost:8080/registros-de-trabalho
+```
+
+A resposta esperada é `200 OK`. O campo de data se chama `data` no cadastro e `date` na listagem. Confira se `valor` corresponde ao período escolhido.
 
 ```json
 [
@@ -94,7 +120,7 @@ Em **Body → raw → JSON**, envie um valor positivo e a data no formato `AAAA-
 }
 ```
 
-A resposta esperada é **`201 Created` com o corpo vazio**. Cada envio cria um novo pagamento. Para conferir o cadastro, faça a consulta do próximo passo.
+A resposta esperada é **`201 Created` com o corpo vazio**. Para conferir o cadastro, faça a consulta do próximo passo.
 
 ### 4. Confira o pagamento cadastrado
 
@@ -116,11 +142,9 @@ A resposta esperada é `200 OK`. O ID pode variar.
 ]
 ```
 
-O campo de data se chama `data` nos pagamentos e `date` nos registros de trabalho.
-
 ### 5. Consulte o saldo
 
-Faça uma requisição **GET** para a URL abaixo.
+Faça uma requisição **GET** sem corpo para a URL abaixo.
 
 ```text
 http://localhost:8080/saldo
@@ -134,7 +158,7 @@ A resposta esperada é `200 OK` com o valor que falta receber.
 }
 ```
 
-O dia trabalhado continua valendo R$ 100. O pagamento de R$ 40 reduz o saldo para R$ 60. A opção **4** do terminal mostra o mesmo resultado.
+Para testar `MEIO_DIA`, repita o exemplo em um banco de teste vazio, alterando apenas o `periodo` do primeiro passo. O saldo esperado será de **R$ 10** após o pagamento de R$ 40.
 
 ## Organização do código
 
@@ -143,7 +167,7 @@ O dia trabalhado continua valendo R$ 100. O pagamento de R$ 40 reduz o saldo par
 | `controller` | Recebe as requisições HTTP e monta as respostas da API. |
 | `dto` | Define os campos que a API recebe e devolve em JSON. |
 | `ui` | Exibe os menus e lê as entradas no terminal. |
-| `domain` | Representa os pagamentos e dias trabalhados e valida seus dados. |
+| `domain` | Valida os dados de pagamentos e dias trabalhados. [`RegistroTrabalho.criar()`](src/main/java/com/gestao/pagamento/domain/RegistroTrabalho.java) define o valor do trabalho de acordo com o período. |
 | `Financeiro` | O serviço `ControleFinanceiro` consulta os totais nos dois repositórios e calcula o saldo. |
 | `repository` | Executa as consultas e alterações no PostgreSQL com JDBC. |
 | `database` | Abre a conexão com o banco de dados. |
