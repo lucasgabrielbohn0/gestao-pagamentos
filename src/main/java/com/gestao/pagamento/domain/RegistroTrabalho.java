@@ -50,4 +50,15 @@ public class RegistroTrabalho {
     public static RegistroTrabalho diaInteiro(LocalDate data, String descricao) {
         return new RegistroTrabalho(data, new BigDecimal("100"), descricao);
     }
+
+    public static RegistroTrabalho criar(LocalDate data, String descricao, PeriodoTrabalho periodo) {
+        if (periodo == null) {
+            throw new IllegalArgumentException("O periodo de trabalho é obrigatorio");
+        }
+        return switch (periodo) {
+            case DIA_INTEIRO -> diaInteiro(data, descricao);
+
+            case MEIO_DIA -> meioDia(data, descricao);
+        };
+    }
 }
