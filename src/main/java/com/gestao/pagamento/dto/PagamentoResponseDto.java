@@ -1,7 +1,5 @@
 package com.gestao.pagamento.dto;
 
-import com.gestao.pagamento.domain.Pagamento;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 

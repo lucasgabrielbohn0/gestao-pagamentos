@@ -37,8 +37,8 @@ public class PagamentoController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> cadastrarPagamento(@RequestBody PagamentoRequestDto pagamentoRequestDtoRequestDto) throws SQLException {
-        Pagamento pagamento = new Pagamento(pagamentoRequestDtoRequestDto.valor(), pagamentoRequestDtoRequestDto.data());
+    public ResponseEntity<Void> cadastrarPagamento(@RequestBody PagamentoRequestDto pagamentoRequestDto) throws SQLException {
+        Pagamento pagamento = new Pagamento(pagamentoRequestDto.valor(), pagamentoRequestDto.data());
         pagamentoRepository.cadastrarPagamento(pagamento);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
