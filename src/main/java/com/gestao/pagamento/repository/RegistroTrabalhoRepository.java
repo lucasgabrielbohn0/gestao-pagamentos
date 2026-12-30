@@ -9,6 +9,8 @@ import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+
 @Repository
 public class RegistroTrabalhoRepository {
 
@@ -54,6 +56,27 @@ public class RegistroTrabalhoRepository {
             }
         }
         return trabalhosRetornados;
+    }
+
+    public Optional<RegistroTrabalho> findById(long id) throws SQLException {
+
+        String sql = "SELECT id, data, valor, descricao FROM registros_trabalho WHERE id = ?";
+        try (Connection connection = ConectionFactory.openConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+
+            preparedStatement.setLong(1, id);
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    Long id1 = resultSet.getLong("id");
+                    LocalDate data = resultSet.getObject("data", LocalDate.class);
+                    BigDecimal valor = resultSet.getBigDecimal("valor");
+                    String descricao = resultSet.getString("descricao");
+                    RegistroTrabalho registroTrabalho = new RegistroTrabalho(id1, data, valor, descricao);
+                    return Optional.of(registroTrabalho);
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     public int deletarDiaDeTrabalho(Long id) throws SQLException {

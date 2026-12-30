@@ -9,6 +9,8 @@ import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+
 @Repository
 public class PagamentoRepository {
 
@@ -61,6 +63,25 @@ public class PagamentoRepository {
             }
         }
         return pagamentosRetornados;
+    }
+
+    public Optional<Pagamento> findByid(long id) throws SQLException {
+        String sql = "SELECT id, data, valor FROM pagamentos WHERE id = ?";
+        try (Connection connection = ConectionFactory.openConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+
+            preparedStatement.setLong(1, id);
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    Long id1 = resultSet.getLong("id");
+                    LocalDate data = resultSet.getObject("data", LocalDate.class);
+                    BigDecimal valor = resultSet.getBigDecimal("valor");
+                    Pagamento pagamento = new Pagamento(id1, valor, data);
+                    return Optional.of(pagamento);
+                }
+            }
+        }
+        return Optional.empty();
     }
 }
 

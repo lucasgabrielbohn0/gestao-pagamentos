@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 
 @RestController
@@ -28,12 +29,27 @@ public class RegistroTrabalhoController {
         List<RegistroTrabalhoResponseDto> registroTrabalhoResponseDtos = new ArrayList<>();
         for (RegistroTrabalho registroTrabalho : registroTrabalhos) {
             RegistroTrabalhoResponseDto registroTrabalhoResponseDto = new RegistroTrabalhoResponseDto(
+                    registroTrabalho.getId(),
                     registroTrabalho.getData(),
                     registroTrabalho.getValor(),
                     registroTrabalho.getDescricao());
             registroTrabalhoResponseDtos.add(registroTrabalhoResponseDto);
         }
         return ResponseEntity.ok(registroTrabalhoResponseDtos);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<RegistroTrabalhoResponseDto> listarDiaTrabalhadoPorId(@PathVariable long id) throws SQLException {
+        Optional<RegistroTrabalho> registroTrabalho = registroTrabalhoRepository.findById(id);
+        if (registroTrabalho.isPresent()) {
+            RegistroTrabalhoResponseDto registroTrabalhoResponseDto = new RegistroTrabalhoResponseDto(
+                    registroTrabalho.get().getId(),
+                    registroTrabalho.get().getData(),
+                    registroTrabalho.get().getValor(),
+                    registroTrabalho.get().getDescricao());
+            return ResponseEntity.ok(registroTrabalhoResponseDto);
+        }
+        return ResponseEntity.notFound().build();
     }
 
     @PostMapping
@@ -47,5 +63,14 @@ public class RegistroTrabalhoController {
         registroTrabalhoRepository.cadastrarRegistroDeTrabalho(registroTrabalho);
 
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletarRegistroDeTrabalhoPorId(@PathVariable long id) throws SQLException {
+        int linhasAfetadas = registroTrabalhoRepository.deletarDiaDeTrabalho(id);
+        if (linhasAfetadas == 1) {
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 }
